@@ -78,7 +78,7 @@
         msg: >-
           Confirm schema-only copy (tables, indexes, FKs, defaults, sequences)
           is already on {{ prod_rds_endpoint }} and DMS TargetTablePrepMode is DO_NOTHING.
-          Record Applied at: in docs/cutover.md.
+          Record Applied at: in docs/guides/cutover.md.
 
 - name: Colo machines still powered
   hosts: colo

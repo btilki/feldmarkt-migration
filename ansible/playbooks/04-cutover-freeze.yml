@@ -1,6 +1,6 @@
 ---
 # Sunday freeze (CUT-3, CUT-4). Stops writers on the colo.
-# Run only inside the cutover window after the operator fills docs/cutover.md freeze lines.
+# Run only inside the cutover window after the operator fills docs/guides/cutover.md freeze lines.
 # ansible-playbook playbooks/04-cutover-freeze.yml
 
 - name: Confirm the operator intends to freeze
@@ -17,7 +17,7 @@
         fail_msg: >-
           Refusing freeze. Re-run with -e confirm_freeze=true after Sunday
           {{ feldmarkt_window_start }} {{ feldmarkt_window_tz }} and after writing
-          the freeze start times in docs/cutover.md.
+          the freeze start times in docs/guides/cutover.md.
 
 - name: Freeze storefront writes
   hosts: storefront

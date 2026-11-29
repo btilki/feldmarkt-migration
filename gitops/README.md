@@ -7,9 +7,9 @@ The cluster and Argo CD already exist. These files are the `storefront` applicat
 | `envs/dev/storefront.yaml` digest | CI, by pull request. CI does not deploy. |
 | `envs/stage/storefront.yaml` digest | A reviewed promotion after dev is healthy. |
 | `envs/prod/storefront.yaml` digest | A reviewed promotion. Argo CD does not auto-sync prod. |
-| `database.host` | A person, from the wave 2 Terraform outputs. Dev and stage use the nonprod endpoint. Prod uses the DMS (Database Migration Service) target. |
+| `database.host` | A person, from the wave 2 Terraform outputs. Dev and stage use the nonprod endpoint. Prod uses the DMS target. |
 
-Sunday order for prod, from [`docs/cutover.md`](../docs/cutover.md):
+Sunday order for prod, from [`docs/guides/cutover.md`](../docs/guides/cutover.md):
 
 1. DMS lag is zero and the row check matches.
 2. Sequences on prod RDS are set from the colo values.

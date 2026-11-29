@@ -92,4 +92,4 @@
           - "MGN start-cutover and cutover-instance checksum: AWS CLI / SSM (not Ansible estate mgmt)"
           - "Volume snapshot before DNS: aws ec2 create-snapshot (CUT-6)"
           - "Prod Argo sync then GET /health: argocd + kubectl port-forward (PRF-4)"
-          - "DNS go lines: write docs/cutover.md then change DNS"
+          - "DNS go lines: write docs/guides/cutover.md then change DNS"

@@ -1,6 +1,6 @@
 # Wave 1 landing shape for archiv.
 # MGN launches the cutover instance. This stack does not create an EC2 instance
-# and does not copy the disk. The snapshot before DNS is a line in docs/cutover.md.
+# and does not copy the disk. The snapshot before DNS is a line in docs/guides/cutover.md.
 
 locals {
   tags = merge(var.tags, {

@@ -1,8 +1,8 @@
 # Feldmarkt migration runbooks
 
-> Status: Blueprint. These playbooks encode prep, freeze, proofs, post-move validation, and rollback checks for the Sunday window. Nothing here has been applied to a colo or a cloud account. This is not an employer system.
+> Status: Blueprint. These playbooks encode prep, freeze, proofs, post-move validation, and rollback checks for the Sunday window. Nothing here has been applied to a colo or a cloud account. 
 
-Decision: [D8](../docs/decisions.md). Ansible is migration automation. It does not rebuild `archiv`, does not replace MGN (Application Migration Service) or DMS (Database Migration Service), and is not day-2 estate management for the cutover EC2 instance. After MGN launches that instance, `07-validate-archiv-cutover.yml` only asserts that the copy is healthy.
+Decision: [D8](../docs/adr/0008-ansible-migration-runbooks.md). Ansible is migration automation. It does not rebuild `archiv`, does not replace MGN or DMS, and is not day-2 estate management for the cutover EC2 instance. After MGN launches that instance, `07-validate-archiv-cutover.yml` only asserts that the copy is healthy.
 
 ## Tools
 
@@ -45,7 +45,7 @@ Compare that checksum to the colo result from `05-cutover-proofs.yml`. Private D
 
 ## Sunday map
 
-Sunday order still follows [docs/cutover.md](../docs/cutover.md).
+Sunday order still follows [docs/guides/cutover.md](../docs/guides/cutover.md).
 
 1. Before the window: `02-colo-prep.yml`, then `03-preflight.yml`
 2. Freeze: `04-cutover-freeze.yml -e confirm_freeze=true`

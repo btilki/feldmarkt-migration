@@ -2,7 +2,7 @@
 
 Blueprint only. Do not apply this stack as part of writing the repository. It has not been applied to a cloud account.
 
-MGN (Application Migration Service) launches the cutover instance after the agent on the Frankfurt virtual machine has replicated it. This stack is the network and access that instance lands in.
+MGN launches the cutover instance after the agent on the Frankfurt virtual machine has replicated it. This stack is the network and access that instance lands in.
 
 | Resource | Job |
 |----------|-----|
@@ -15,6 +15,6 @@ The MGN replication template is not a Terraform resource in the AWS provider. Th
 
 The VPC, the private subnet, the site-to-site VPN, and a private path for TCP 443 from that subnet to the MGN service already belong to the landing zone. This stack does not create a VPC, a NAT gateway, or a public address.
 
-The snapshot of the data volume is taken before DNS changes. That is a line in [`docs/cutover.md`](../../docs/cutover.md), because the volume does not exist until MGN cutover.
+The snapshot of the data volume is taken before DNS changes. That is a line in [`docs/guides/cutover.md`](../../docs/guides/cutover.md), because the volume does not exist until MGN cutover.
 
 Copy `terraform.tfvars.example` when you are ready to plan. `archive_clients_cidr` and `colo_cidr` cannot be `0.0.0.0/0`.

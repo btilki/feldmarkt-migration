@@ -96,4 +96,4 @@
       ansible.builtin.debug:
         msg: >-
           This playbook does not change {{ archiv_private_dns_name }} or
-          {{ storefront_public_dns_name }}. Write the rollback times in docs/cutover.md.
+          {{ storefront_public_dns_name }}. Write the rollback times in docs/guides/cutover.md.

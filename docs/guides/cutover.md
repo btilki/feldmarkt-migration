@@ -1,22 +1,22 @@
 # Feldmarkt cutover note
 
-> Status: Blueprint template. The operator fills the blank lines during a real window. Nothing here has been applied to a cloud account. This is not an employer system.
+> Status: Blueprint template. The operator fills blank lines during a real window. Nothing here has been applied to a cloud account.
 
-For an optional throwaway rehearsal (roadmap L1), use this same template in a test account and prefix each record with `Rehearsal —` so it is not read as production. See [ROADMAP.md](../ROADMAP.md).
+For an optional throwaway rehearsal in a test account, use this same template and prefix each record with `Rehearsal —` so it is not read as production.
 
 Sunday 02:00–06:00 CET. DNS is the switch for callers. The database writer switches before public DNS for `storefront`. A failed proof stops that workload and leaves its DNS on the Frankfurt colo (CUT-5).
 
-Decisions: [D6](decisions.md), [D8](decisions.md). Order: [architecture §3](architecture.md). Ansible runbooks: [ansible/README.md](../ansible/README.md).
+Decisions: [D6](../adr/0006-dns-caller-switch.md), [D8](../adr/0008-ansible-migration-runbooks.md). Order: [architecture §3](../architecture.md). Ansible runbooks: [ansible/README.md](../../ansible/README.md).
 
 ## Before the window
 
-Record these before Sunday 02:00 CET. A blank line means the window does not start. Run `ansible-playbook playbooks/02-colo-prep.yml` and `playbooks/03-preflight.yml` from [ansible/](../ansible/) before filling the AWS and colo rows.
+Record these before Sunday 02:00 CET. A blank line means the window does not start. Run `ansible-playbook playbooks/02-colo-prep.yml` and `playbooks/03-preflight.yml` from [ansible/](../../ansible/) before filling the AWS and colo rows.
 
 | Check | Record |
 |-------|--------|
 | DNS TTL for the private `archiv` record and the public `storefront` record is 60 seconds (CUT-1) | Changed at: |
-| MGN (Application Migration Service) test instance booted and served port 8443 (PRF-3) | Date: |
-| DMS (Database Migration Service) task is running over the VPN into the private production RDS (TGT-7) | Task: |
+| MGN test instance booted and served port 8443 (PRF-3) | Date: |
+| DMS task is running over the VPN into the private production RDS (TGT-7) | Task: |
 | Schema-only copy is already on prod RDS: tables, indexes, foreign keys, defaults, and sequences. DMS table preparation is `DO_NOTHING` | Applied at: |
 | `storefront` dev `GET /health` returned 200 on its digest, against non-production RDS (PRF-4) | Digest: |
 | `storefront` stage `GET /health` returned 200 on its digest, against non-production RDS (PRF-4) | Digest: |
@@ -29,7 +29,7 @@ Dev and stage do not use the RDS instance that receives the production DMS copy.
 
 ### 1. Freeze
 
-Use `ansible-playbook playbooks/04-cutover-freeze.yml -e confirm_freeze=true` from [ansible/](../ansible/), or stop the units by hand. Record both times.
+Use `ansible-playbook playbooks/04-cutover-freeze.yml -e confirm_freeze=true` from [ansible/](../../ansible/), or stop the units by hand. Record both times.
 
 | Event | Time |
 |-------|------|

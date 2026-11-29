@@ -1,6 +1,6 @@
 # Feldmarkt migration scenario
 
-> Status: Blueprint. This repository plans the move and encodes wave 1 and wave 2 so they can be applied later. Nothing here has been applied to a cloud account. This is not an employer system.
+> Status: Blueprint. Plans the move; wave 1 and wave 2 are encoded to apply later. Nothing here has been applied to a cloud account.
 
 Feldmarkt is a small retailer. Two Linux virtual machines run in a rented rack in a Frankfurt colocation site. The colo provider owns the building, power, cooling, and network. Feldmarkt owns the machines. The colo contract is ending. The platform team will move these two workloads to AWS in `eu-central-1` without rewriting the applications and without changing the Spring Boot version.
 
@@ -10,10 +10,10 @@ The destination platform already exists as a pattern: a VPC landing zone and an 
 
 | Name | Today | Path | Why this path |
 |------|--------|------|----------------|
-| `archiv` | Ubuntu VM. Internal archive for two people. systemd service on port 8443. 40 GB data disk at `/var/lib/feldmarkt`. | Rehost to EC2 with MGN (Application Migration Service) | The value is the disk and the installed service. Containerizing it would be a rewrite. |
-| `storefront` | Ubuntu VM. One Spring Boot monolith: pages and API in a single JAR, systemd on port 8080. A shell script copies each new JAR onto the machine. PostgreSQL on that same VM holds the shop data. | Replatform the JAR to the existing EKS GitOps path. Replatform PostgreSQL to RDS with DMS (Database Migration Service) | The JAR has no local shop data. The pain is the release path and a database that still runs on the virtual machine. The application stays the same monolith, on the same Spring Boot version, with the same schema. |
+| `archiv` | Ubuntu VM. Internal archive for two people. systemd service on port 8443. 40 GB data disk at `/var/lib/feldmarkt`. | Rehost to EC2 with MGN | The value is the disk and the installed service. Containerizing it would be a rewrite. |
+| `storefront` | Ubuntu VM. One Spring Boot monolith: pages and API in a single JAR, systemd on port 8080. A shell script copies each new JAR onto the machine. PostgreSQL on that same VM holds the shop data. | Replatform the JAR to the existing EKS GitOps path. Replatform PostgreSQL to RDS with DMS | The JAR has no local shop data. The pain is the release path and a database that still runs on the virtual machine. The application stays the same monolith, on the same Spring Boot version, with the same schema. |
 
-A rewrite, a split into microservices, a Spring Boot upgrade, a SaaS replacement, leaving a workload in the colo, or turning a workload off is the wrong call for this wave. Those options stay recorded here so the choice is visible. The decision records will explain them one by one.
+A rewrite, a split into microservices, a Spring Boot upgrade, a SaaS replacement, leaving a workload in the colo, or turning a workload off is the wrong call for this wave. Those options stay recorded here so the choice is visible. The [ADRs](../adr/README.md) explain them one by one.
 
 ## Two pictures
 
@@ -84,7 +84,7 @@ Wave 0 finishes before wave 1. Wave 1 landing and wave 2 landing can proceed in 
 - A Spring Boot upgrade or a split of the monolith into microservices.
 - VMware or other hypervisor tooling. The source is two Linux virtual machines.
 - A new VPC, a new EKS cluster, a new progressive-delivery stack, or a new observability stack.
-- Ansible as day-2 estate management. MGN replicates `archiv` as it is. Ansible may prepare, freeze, and prove the move (D8).
+- Ansible as day-2 estate management. MGN replicates `archiv` as it is. Ansible may prepare, freeze, and prove the move ([ADR-0008](../adr/0008-ansible-migration-runbooks.md)).
 - A second region.
 - Code that turns off the colo.
 

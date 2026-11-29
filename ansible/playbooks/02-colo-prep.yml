@@ -76,4 +76,4 @@
       ansible.builtin.debug:
         msg: >-
           dns_ttl_enforce is {{ dns_ttl_enforce }}. This playbook does not change
-          DNS providers. Record the TTL change in docs/cutover.md.
+          DNS providers. Record the TTL change in docs/guides/cutover.md.
