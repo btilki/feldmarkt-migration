@@ -28,6 +28,43 @@ GitOps / EKS / Helm / digest CI are the **destination paved road**, not the prod
 
 ---
 
+## Where to start
+
+| I want to… | Read |
+|------------|------|
+| Skim the migration story (~10 min) | This page → [scenario](docs/guides/scenario.md) → [ADR index](docs/adr/README.md) |
+| Design review (paths and checks) | [architecture](docs/architecture.md) · [requirements](docs/guides/requirements.md) · [security](docs/security.md) |
+| See the Sunday order | [deployment](docs/guides/deployment.md) · [cutover note](docs/guides/cutover.md) · [architecture §3](docs/architecture.md) |
+| Apply later (operator path) | [getting-started](docs/guides/getting-started.md) → [setup 01–13](docs/guides/setup/README.md) · [ansible/README.md](ansible/README.md) |
+| Day-2 / hypercare / rollback limits | [operations](docs/operations.md) · [runbooks](docs/runbooks/README.md) |
+
+Pillars and guides: [architecture](docs/architecture.md) · [security](docs/security.md) · [operations](docs/operations.md) · [getting-started](docs/guides/getting-started.md) · [deployment](docs/guides/deployment.md) · [implementation plan](docs/guides/implementation-plan.md) · [setup/](docs/guides/setup/README.md) · [scenario](docs/guides/scenario.md) · [requirements](docs/guides/requirements.md) · [cutover](docs/guides/cutover.md) · [adr/](docs/adr/README.md) · [runbooks/](docs/runbooks/README.md).
+
+---
+
+## Repository map
+
+![Feldmarkt migration — repository map and architecture](assets/images/feldmarkt-aws-migration-architecture-map.png)
+
+Map labels and on-disk path spelling: [assets/images/README.md](assets/images/README.md).
+
+```text
+feldmarkt-migration/
+├── docs/                      # Pillars, guides, ADRs, runbooks
+├── ansible/                   # Migration runbooks (prep, freeze, proofs, validate)
+├── terraform/wave1-archiv/    # Private EC2 landing shape for MGN
+├── terraform/wave2-storefront/# Private RDS, DMS task created stopped, ECR
+├── app/storefront/            # Stand-in image: GET /health and SELECT 1
+├── charts/storefront/         # Digest-pinned Helm chart
+├── gitops/                    # Dev, stage, prod pins; prod sync is manual
+├── assets/images/             # Architecture map
+└── .github/workflows/         # Digest PR (dev) · ansible-lint
+```
+
+The stand-in is not the Feldmarkt shop. Spring Boot 3.5.5 is the version this blueprint moves, not an upgrade target.
+
+---
+
 ## Problem
 
 A colo contract ends. Two Ubuntu virtual machines still run production: an internal archive with a data disk, and a Spring Boot shop with PostgreSQL on the same host. Releases are a shell script. Rewriting the shop, upgrading Spring Boot, or splitting into microservices in the same weekend as the move adds risk without solving the colo deadline.
@@ -39,10 +76,6 @@ A colo contract ends. Two Ubuntu virtual machines still run production: an inter
 - Move PostgreSQL to private RDS with DMS. Same major version, same schema ([ADR-0004](docs/adr/0004-dms-rds-postgresql.md)).
 - **DNS** is the caller switch on Sunday 02:00–06:00 CET, only after proofs — not “Terraform applied” as success. Seven days of hypercare with colo still on ([ADR-0006](docs/adr/0006-dns-caller-switch.md)).
 - Ansible encodes prep, freeze, proofs, and check-only validate after MGN cutover ([ADR-0008](docs/adr/0008-ansible-migration-runbooks.md)).
-
-## Result
-
-The blueprint holds scenario, requirements, ADRs, architecture, a blank cutover note, wave 1 and wave 2 Terraform, the storefront chart and GitOps pins, a stand-in image, and Ansible runbooks. CI runs ansible lint and digest pull requests; local checks include Terraform validate, `mvn verify`, and `helm template` (see Proof). No lived cutover, no billable AWS resources from this repository.
 
 ---
 
@@ -94,51 +127,6 @@ Operator evidence for a real window still lives as blank lines in [docs/guides/c
 
 ---
 
-## Where to start
-
-| I want to… | Read |
-|------------|------|
-| Skim the migration story (~10 min) | This page → [scenario](docs/guides/scenario.md) → [ADR index](docs/adr/README.md) |
-| Design review (paths and checks) | [architecture](docs/architecture.md) · [requirements](docs/guides/requirements.md) · [security](docs/security.md) |
-| See the Sunday order | [deployment](docs/guides/deployment.md) · [cutover note](docs/guides/cutover.md) · [architecture §3](docs/architecture.md) |
-| Apply later (operator path) | [getting-started](docs/guides/getting-started.md) → [setup 01–13](docs/guides/setup/README.md) · [ansible/README.md](ansible/README.md) |
-| Day-2 / hypercare / rollback limits | [operations](docs/operations.md) · [runbooks](docs/runbooks/README.md) |
-
-### Doc map
-
-| Doc | Role |
-|-----|------|
-| [architecture](docs/architecture.md) | Today / during move / Sunday / after seven days |
-| [security](docs/security.md) | Controls in the repo vs design intent |
-| [operations](docs/operations.md) | Hypercare, rollback, Ansible day-2 limits |
-| [getting-started](docs/guides/getting-started.md) | Apply-later overview |
-| [deployment](docs/guides/deployment.md) | Digest promote + Sunday DNS order |
-| [implementation-plan](docs/guides/implementation-plan.md) | Slim wave map |
-| [setup/](docs/guides/setup/README.md) | Ordered apply ledger |
-| [scenario](docs/guides/scenario.md) · [requirements](docs/guides/requirements.md) · [cutover](docs/guides/cutover.md) | Migration-specific guides |
-| [adr/](docs/adr/README.md) | D1–D8 decisions |
-| [runbooks/](docs/runbooks/README.md) | Lean pointers to Ansible + cutover |
-
----
-
-## Tradeoffs / what I would change for a lived run
-
-- Blueprint, not applied — inventory hostnames, exact Spring/Postgres minors, and colo DNS provider steps stay placeholders until a real window.
-- The app under `app/storefront/` is a stand-in (`GET /health` + `SELECT 1`), not the Feldmarkt shop JAR.
-- Site-to-site VPN is described and required; this repo has no Terraform for it.
-- Wave 3 (remove colo and VPN) is prose only.
-- VPC, EKS, Argo CD, and the ALB group are assumed from the existing landing zone.
-
-More detail: [operations](docs/operations.md) · [implementation plan](docs/guides/implementation-plan.md).
-
----
-
-## Repository map
-
-![Feldmarkt migration — repository map and architecture](assets/images/feldmarkt-aws-migration-architecture-map.png)
-
-Map labels and on-disk path spelling: [assets/images/README.md](assets/images/README.md).
-
 ## The two workloads
 
 | Workload | Today | This wave |
@@ -160,6 +148,19 @@ A rewrite, a Spring Boot upgrade, and a split into microservices are refused for
 
 ---
 
+## Scope and limits
+
+- Blueprint, not applied — inventory hostnames, exact Spring/Postgres minors, and colo DNS provider steps stay placeholders until a real window.
+- The app under `app/storefront/` is a stand-in (`GET /health` + `SELECT 1`), not the Feldmarkt shop JAR.
+- Site-to-site VPN is described and required; this repo has no Terraform for it.
+- Wave 3 (remove colo and VPN) is prose only.
+- VPC, EKS, Argo CD, and the ALB group are assumed from the existing landing zone.
+- Outside this repository: a second database, engine change, schema rewrite, new VPC/EKS, progressive-delivery or observability stack, VMware tooling, Ansible as day-2 estate management, a second region, and code that turns the colo off.
+
+More detail: [operations](docs/operations.md) · [implementation plan](docs/guides/implementation-plan.md).
+
+---
+
 ## Technology stack
 
 | Area | Choices |
@@ -171,33 +172,6 @@ A rewrite, a Spring Boot upgrade, and a split into microservices are refused for
 | App delivery | Helm, digest pins, Argo CD; GitHub Actions digest PR for dev only |
 | Migration automation | Ansible runbooks (not day-2 estate management) |
 | Secrets | Secrets Manager + External Secrets (ClusterSecretStore `aws-secrets`) |
-
----
-
-## Repository layout
-
-```text
-feldmarkt-migration/
-├── docs/                      # Pillars, guides, ADRs, runbooks
-├── ansible/                   # Migration runbooks (prep, freeze, proofs, validate)
-├── terraform/wave1-archiv/    # Private EC2 landing shape for MGN
-├── terraform/wave2-storefront/# Private RDS, DMS task created stopped, ECR
-├── app/storefront/            # Stand-in image: GET /health and SELECT 1
-├── charts/storefront/         # Digest-pinned Helm chart
-├── gitops/                    # Dev, stage, prod pins; prod sync is manual
-├── assets/images/             # Architecture map
-└── .github/workflows/         # Digest PR (dev) · ansible-lint
-```
-
-The stand-in is not the Feldmarkt shop. Spring Boot 3.5.5 is the version this blueprint moves, not an upgrade target.
-
----
-
-## Outside this repository
-
-A second database, a different engine, a schema rewrite, a new VPC or EKS cluster, a new progressive-delivery or observability stack, VMware tooling, Ansible as day-2 estate management, a second region, and code that turns the colo off.
-
-The VPC, the cluster, and Argo CD are the existing landing zone. This repository does not build them again.
 
 ---
 
